@@ -1,0 +1,3 @@
+[bandit]
+# Scan application code, not installed packages or pytest assertions.
+exclude = ./.venv,./tests
