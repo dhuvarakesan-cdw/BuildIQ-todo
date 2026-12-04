@@ -7,6 +7,7 @@ import globals from 'globals';
 export default defineConfig([
   globalIgnores(['dist/', 'coverage/']),
   js.configs.recommended,
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     files: ['src/**/*.{js,jsx}'],
     languageOptions: {
@@ -20,7 +21,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/**/*.test.jsx'],
+    files: ['src/**/*.test.{js,jsx}'],
     languageOptions: { globals: globals.jest },
   },
 ]);

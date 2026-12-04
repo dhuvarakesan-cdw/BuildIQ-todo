@@ -60,6 +60,7 @@ async def test_shell_and_sanitized_logs(
 ) -> None:
     """35689b14ab1b4b35b62195a0a5260a7c TASK-001 AC-002.
 
+    TASK-003 AC-006: Exercise the same-origin release smoke routes.
     Verify shell, assets, API isolation, and sanitized request correlation.
     """
     shell = "<!doctype html><title>Test shell</title>"
@@ -74,6 +75,11 @@ async def test_shell_and_sanitized_logs(
         base_url="http://testserver",
     ) as client:
         entry = await client.get("/")
+        confirmation = await client.get(
+            "/auth/confirm", headers={"Accept": "text/html"},
+        )
+        assert confirmation.status_code == 200
+        assert confirmation.text == shell
         deep_link = await client.request(
             "GET", "/auth/confirm/private-title?token=private-query",
             headers={
@@ -85,6 +91,9 @@ async def test_shell_and_sanitized_logs(
         )
         assert entry.status_code == deep_link.status_code == 200
         assert entry.text == deep_link.text == shell
+        health = await client.get("/api/health")
+        assert health.status_code == 200
+        assert health.json() == {"status": "ok"}
         assert (await client.get("/assets/app.js")).text == "export {};"
         assert (await client.get("/assets/missing.js")).status_code == 404
         for path in ("/api", "/api/hidden-address"):
@@ -115,14 +124,25 @@ async def test_shell_and_sanitized_logs(
     )
 
 
-def test_hosted_storage_has_no_local_fallback(tmp_path: Path) -> None:
-    """Reject missing or unmounted storage in an explicit hosted mode."""
+@pytest.mark.parametrize(
+    "environment", [Environment.HOSTED_TEST, Environment.PILOT],
+)
+def test_hosted_storage_has_no_local_fallback(
+    environment: Environment, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """35689b14ab1b4b35b62195a0a5260a7c TASK-003 AC-005.
+
+    Verify both hosted environments reject missing or unmounted storage.
+    """
+    monkeypatch.delenv("APP_DATABASE_PATH", raising=False)
+    monkeypatch.delenv("APP_DATABASE_MOUNT", raising=False)
+
     with pytest.raises(ValidationError, match="requires absolute"):
-        Settings(environment=Environment.HOSTED_TEST)
+        Settings(environment=environment)
 
     with pytest.raises(ValidationError, match="must be on the mounted disk"):
         Settings(
-            environment=Environment.PILOT,
+            environment=environment,
             database_path=tmp_path / "tasks.sqlite3",
             database_mount=tmp_path,
         )
