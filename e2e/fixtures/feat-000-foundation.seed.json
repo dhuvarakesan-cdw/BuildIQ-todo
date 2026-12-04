@@ -1,0 +1,119 @@
+{
+  "featureId": "FEAT-000",
+  "environments": [
+    {
+      "id": "local-dev",
+      "mode": "development",
+      "origin": "http://127.0.0.1:5173",
+      "health": { "path": "/api/health", "statusCode": 200, "body": { "status": "ok" } }
+    },
+    {
+      "id": "local-production",
+      "mode": "production-build",
+      "origin": "http://127.0.0.1:8000",
+      "health": { "path": "/api/health", "statusCode": 200, "body": { "status": "ok" } }
+    },
+    {
+      "id": "hosted-test",
+      "mode": "hosted",
+      "serviceName": "private-todo-hosted-test",
+      "instanceCount": 1,
+      "disk": { "name": "hosted-test-data", "mountPath": "/var/data/hosted-test" },
+      "databasePath": "/var/data/hosted-test/tasks.sqlite3",
+      "diagnostics": {
+        "correlationHeader": "X-Request-ID",
+        "records": [
+          { "path": "/api/health", "statusCode": 200, "outcome": "success" },
+          {
+            "path": "/api/foundation-unknown-route",
+            "query": { "probe": "foundation-synthetic-redaction-marker" },
+            "statusCode": 404,
+            "outcome": "rejected"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pilot",
+      "mode": "hosted",
+      "serviceName": "private-todo-pilot",
+      "instanceCount": 1,
+      "disk": { "name": "pilot-data", "mountPath": "/var/data/pilot" },
+      "databasePath": "/var/data/pilot/tasks.sqlite3"
+    }
+  ],
+  "viewports": [
+    { "id": "desktop", "width": 1440, "height": 900 },
+    { "id": "mobile", "width": 375, "height": 812 }
+  ],
+  "releaseCases": [
+    {
+      "id": "release-clear",
+      "evidence": {
+        "build": "passed",
+        "frontendLint": "passed",
+        "backendLint": "passed",
+        "criticalPathTests": "passed",
+        "securityScan": "complete",
+        "frontendSbom": "present",
+        "backendSbom": "present"
+      },
+      "findings": [],
+      "expectedDecision": "allowed"
+    },
+    {
+      "id": "release-high-finding",
+      "evidence": {
+        "build": "passed",
+        "frontendLint": "passed",
+        "backendLint": "passed",
+        "criticalPathTests": "passed",
+        "securityScan": "complete",
+        "frontendSbom": "present",
+        "backendSbom": "present"
+      },
+      "findings": [{ "severity": "high" }],
+      "expectedDecision": "blocked"
+    },
+    {
+      "id": "release-critical-finding",
+      "evidence": {
+        "build": "passed",
+        "frontendLint": "passed",
+        "backendLint": "passed",
+        "criticalPathTests": "passed",
+        "securityScan": "complete",
+        "frontendSbom": "present",
+        "backendSbom": "present"
+      },
+      "findings": [{ "severity": "critical" }],
+      "expectedDecision": "blocked"
+    },
+    {
+      "id": "release-missing-backend-sbom",
+      "evidence": {
+        "build": "passed",
+        "frontendLint": "passed",
+        "backendLint": "passed",
+        "criticalPathTests": "passed",
+        "securityScan": "complete",
+        "frontendSbom": "present",
+        "backendSbom": "missing"
+      },
+      "findings": [],
+      "expectedDecision": "blocked"
+    }
+  ],
+  "scenarios": {
+    "FAC-001": ["local-dev", "local-production"],
+    "FAC-002": ["local-dev", "desktop", "mobile"],
+    "FAC-003": [
+      "hosted-test",
+      "pilot",
+      "release-clear",
+      "release-high-finding",
+      "release-critical-finding",
+      "release-missing-backend-sbom"
+    ]
+  }
+}
