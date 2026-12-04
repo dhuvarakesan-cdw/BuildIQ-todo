@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint.per-file-ignores]
+# The HTTP boundary must not forward raw exceptions to the ASGI server.
+"api/observability.py" = ["BLE001"]
