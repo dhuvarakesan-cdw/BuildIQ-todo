@@ -1,0 +1,278 @@
+{
+  "featureId": "FEAT-000",
+  "syntheticOnly": true,
+  "clock": { "now": "2030-01-07T08:00:00Z", "timeZone": "UTC" },
+  "scenarios": {
+    "FAC-001": {
+      "vendorEvaluations": ["sim-qualified", "sim-failed", "sim-not-run"],
+      "schedulingSimulations": [
+        "sim-phone-online", "sim-online-online", "sim-move-rejected", "sim-move-committed",
+        "sim-book-timeout-committed", "sim-move-timeout-committed",
+        "sim-book-timeout-not-committed", "sim-move-timeout-not-committed",
+        "sim-book-timeout-unknown", "sim-move-timeout-unknown", "sim-book-timeout-nonmatching"
+      ]
+    },
+    "FAC-002": { "previewShells": ["sim-local-shell"], "healthChecks": ["sim-health-ok"] },
+    "FAC-003": {
+      "releaseReviews": ["sim-release-privacy", "sim-release-operations", "sim-release-custom-quality", "sim-release-vendor-quality"]
+    }
+  },
+  "externalEvidence": {
+    "vendorQualification": {
+      "criterion": "FAC-001",
+      "status": "not_run",
+      "required": "Clinic-witnessed demonstrations in a representative vendor test environment, supported contracts and configuration, authoritative read-back, and restricted evidence references for the candidate release.",
+      "commitmentDecision": "hold",
+      "approvalReference": null
+    },
+    "clinicReleaseApproval": {
+      "criterion": "FAC-003",
+      "status": "open",
+      "required": "Accountable reviewers accept real privacy, operational, and applicable quality evidence and record any path-specific exception with rationale and reviewer. Record the named approver, decision date, and restricted approval reference before production.",
+      "productionDecision": "hold",
+      "approvalReference": null
+    }
+  },
+  "vendorEvaluations": {
+    "sim-qualified": {
+      "candidate": "built_in",
+      "input": {
+        "modeledEvidenceCoverage": "complete",
+        "modeledContracts": ["read_and_reserve", "safe_move", "change_notification", "duplicate_suppression", "authoritative_read_back", "configuration_and_backfill"],
+        "modeledPassingDemonstrations": [
+          "sim-phone-online", "sim-online-online", "sim-move-rejected", "sim-move-committed",
+          "sim-book-timeout-committed", "sim-move-timeout-committed",
+          "sim-book-timeout-not-committed", "sim-move-timeout-not-committed",
+          "sim-book-timeout-unknown", "sim-move-timeout-unknown", "sim-book-timeout-nonmatching"
+        ],
+        "clinicApprovalRecorded": false
+      },
+      "expected": { "simulatedResult": "qualified", "nextStep": "seek_clinic_approval", "realCommitmentAllowed": false }
+    },
+    "sim-failed": {
+      "candidate": "built_in",
+      "input": {
+        "demonstration": "sim-move-rejected",
+        "observedPatientOutcome": "move_failed_without_verified_original",
+        "observedActiveOriginalCount": 0
+      },
+      "expected": { "simulatedResult": "failed", "nextStep": "evaluate_supported_custom_against_same_gate", "realCommitmentAllowed": false }
+    },
+    "sim-not-run": {
+      "candidate": "built_in",
+      "input": { "modeledEvidenceCoverage": "incomplete", "demonstration": "sim-phone-online", "observedOutcome": null, "supportedCustomEvidence": "missing" },
+      "expected": { "simulatedResult": "not_run", "supportedCustomResult": "not_run", "decision": "hold", "nextStep": "refer_to_clinic_review", "realCommitmentAllowed": false }
+    }
+  },
+  "schedulingSimulationContract": {
+    "authority": "EXT-001",
+    "dailyView": "existing_authoritative_view_only",
+    "staffReentryRequired": false,
+    "dailyViewRowFields": ["syntheticAppointment", "channel", "startsAt"],
+    "dailyViewRowsRepresent": "active appointments in the scenario's affected times",
+    "timeoutReadBackModel": {
+      "scope": "Fixture-only model of evidence from the scheduling authority, not a vendor endpoint or wire format. Request appointment references are synthetic correlation targets, not a claim that the vendor accepts a preassigned reference for a reservation.",
+      "activeAppointments": "Uses the daily view row fields. Null means the view is unavailable; an empty array is not proof of non-commit.",
+      "confirmationEvidence": "A fresh committed operation record must match the submitted operation and appointment references, with the matching appointment active at the requested time and no active original time for a move.",
+      "nonCommitEvidence": "A fresh not-committed operation record must match the submitted references. Verify that the same appointment is still active at its original time before telling a visitor their move failed and the original time was retained."
+    },
+    "fixtureOnly": true
+  },
+  "schedulingSimulations": {
+    "sim-phone-online": {
+      "input": {
+        "displayedAvailableTime": "2030-01-07T10:00:00Z",
+        "before": [["other-online", "online", "2030-01-07T11:00:00Z"]],
+        "operationOrder": ["show_online", "commit_phone_booking", "attempt_online_reservation"]
+      },
+      "expected": {
+        "onlineOutcome": "slot_unavailable",
+        "onlineConfirmationsForContestedSlot": 0,
+        "dailyView": [["phone-winner", "phone", "2030-01-07T10:00:00Z"], ["other-online", "online", "2030-01-07T11:00:00Z"]]
+      }
+    },
+    "sim-online-online": {
+      "input": {
+        "availableTime": "2030-01-07T10:00:00Z",
+        "before": [],
+        "competingOperations": ["online-first", "online-second"],
+        "firstToCommit": "online-first",
+        "operationReplayed": "online-first"
+      },
+      "expected": {
+        "confirmationsByOperation": { "online-first": 1, "online-second": 0 },
+        "additionalConfirmationsOnReplay": 0,
+        "dailyView": [["online-winner", "online", "2030-01-07T10:00:00Z"]]
+      }
+    },
+    "sim-move-rejected": {
+      "input": {
+        "before": [["original-online", "online", "2030-01-07T10:00:00Z"]],
+        "requestedTime": "2030-01-07T11:00:00Z",
+        "eligibleBeforeContention": true,
+        "operationOrder": ["show_replacement", "commit_competing_booking", "attempt_move", "verify_original"]
+      },
+      "expected": {
+        "patientOutcome": "move_failed_original_verified_and_retained",
+        "moveConfirmations": 0,
+        "dailyView": [["original-online", "online", "2030-01-07T10:00:00Z"], ["replacement-winner", "phone", "2030-01-07T11:00:00Z"]]
+      }
+    },
+    "sim-move-committed": {
+      "input": {
+        "before": [["original-online", "online", "2030-01-07T10:00:00Z"], ["other-phone", "phone", "2030-01-07T11:00:00Z"]],
+        "requestedTime": "2030-01-08T10:00:00Z",
+        "eligibleBeforeCutoff": true
+      },
+      "expected": {
+        "originalReleaseOrdering": "no_earlier_than_replacement_commit",
+        "patientOutcome": "new_time_confirmed_after_read_back",
+        "reviewDates": ["2030-01-07", "2030-01-08"],
+        "dailyView": [["other-phone", "phone", "2030-01-07T11:00:00Z"], ["original-online", "online", "2030-01-08T10:00:00Z"]]
+      }
+    },
+    "sim-book-timeout-committed": {
+      "input": {
+        "before": [],
+        "request": { "operation": "reserve", "operationRef": "op-reserve-committed", "appointmentRef": "new-online", "requestedTime": "2030-01-07T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-reserve-committed", "appointmentRef": "new-online", "writeState": "committed" },
+          "activeAppointments": [["new-online", "online", "2030-01-07T10:00:00Z"]]
+        }
+      },
+      "expected": { "patientOutcome": "confirmed_after_read_back", "resubmissions": 0, "dailyView": [["new-online", "online", "2030-01-07T10:00:00Z"]] }
+    },
+    "sim-move-timeout-committed": {
+      "input": {
+        "before": [["original-online", "online", "2030-01-07T10:00:00Z"]],
+        "request": { "operation": "move", "operationRef": "op-move-committed", "appointmentRef": "original-online", "requestedTime": "2030-01-08T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-move-committed", "appointmentRef": "original-online", "writeState": "committed" },
+          "activeAppointments": [["original-online", "online", "2030-01-08T10:00:00Z"]]
+        }
+      },
+      "expected": { "patientOutcome": "new_time_confirmed_after_read_back", "resubmissions": 0, "reviewDates": ["2030-01-07", "2030-01-08"], "dailyView": [["original-online", "online", "2030-01-08T10:00:00Z"]] }
+    },
+    "sim-book-timeout-not-committed": {
+      "input": {
+        "before": [],
+        "request": { "operation": "reserve", "operationRef": "op-reserve-not-committed", "appointmentRef": "new-online", "requestedTime": "2030-01-07T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-reserve-not-committed", "appointmentRef": "new-online", "writeState": "not_committed" },
+          "activeAppointments": []
+        }
+      },
+      "expected": { "patientOutcome": "not_confirmed", "retryPolicy": "only_after_definitive_non_commit_under_supported_contract", "dailyView": [] }
+    },
+    "sim-move-timeout-not-committed": {
+      "input": {
+        "before": [["original-online", "online", "2030-01-07T10:00:00Z"]],
+        "request": { "operation": "move", "operationRef": "op-move-not-committed", "appointmentRef": "original-online", "requestedTime": "2030-01-08T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-move-not-committed", "appointmentRef": "original-online", "writeState": "not_committed" },
+          "activeAppointments": [["original-online", "online", "2030-01-07T10:00:00Z"]]
+        }
+      },
+      "expected": { "patientOutcome": "move_failed_original_verified_and_retained", "retryPolicy": "only_after_definitive_non_commit_under_supported_contract", "dailyView": [["original-online", "online", "2030-01-07T10:00:00Z"]] }
+    },
+    "sim-book-timeout-unknown": {
+      "input": {
+        "before": [],
+        "request": { "operation": "reserve", "operationRef": "op-reserve-recovery", "appointmentRef": "new-online", "requestedTime": "2030-01-07T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": { "freshness": "stale", "operationRecord": null, "activeAppointments": [] },
+        "readBackAfterRecovery": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-reserve-recovery", "appointmentRef": "new-online", "writeState": "committed" },
+          "activeAppointments": [["new-online", "online", "2030-01-07T10:00:00Z"]]
+        }
+      },
+      "expected": { "patientOutcomeAtTimeout": "unverified_contact_clinic_for_reconciliation", "confirmedAtTimeout": false, "declaredFailedAtTimeout": false, "resubmissions": 0, "reconcileAfterRecovery": true, "patientOutcomeAfterRecovery": "confirmed_after_read_back", "dailyViewAfterRecovery": [["new-online", "online", "2030-01-07T10:00:00Z"]] }
+    },
+    "sim-move-timeout-unknown": {
+      "input": {
+        "before": [["original-online", "online", "2030-01-07T10:00:00Z"]],
+        "request": { "operation": "move", "operationRef": "op-move-recovery", "appointmentRef": "original-online", "requestedTime": "2030-01-08T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": { "freshness": "unavailable", "operationRecord": null, "activeAppointments": null },
+        "readBackAfterRecovery": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-move-recovery", "appointmentRef": "original-online", "writeState": "not_committed" },
+          "activeAppointments": [["original-online", "online", "2030-01-07T10:00:00Z"]]
+        }
+      },
+      "expected": { "patientOutcomeAtTimeout": "unverified_contact_clinic_for_reconciliation", "confirmedAtTimeout": false, "declaredFailedAtTimeout": false, "resubmissions": 0, "reconcileAfterRecovery": true, "patientOutcomeAfterRecovery": "move_failed_original_verified_and_retained", "dailyViewAfterRecovery": [["original-online", "online", "2030-01-07T10:00:00Z"]] }
+    },
+    "sim-book-timeout-nonmatching": {
+      "input": {
+        "before": [],
+        "request": { "operation": "reserve", "operationRef": "op-reserve-unverified", "appointmentRef": "new-online", "requestedTime": "2030-01-07T10:00:00Z" },
+        "writeResponse": "timeout",
+        "readBack": {
+          "freshness": "fresh",
+          "operationRecord": { "operationRef": "op-reserve-other", "appointmentRef": "other-online", "writeState": "committed" },
+          "activeAppointments": [["other-online", "online", "2030-01-07T10:00:00Z"]]
+        }
+      },
+      "expected": {
+        "patientOutcome": "unverified_contact_clinic_for_reconciliation",
+        "confirmed": false,
+        "declaredFailed": false,
+        "resubmissions": 0,
+        "dailyView": [["other-online", "online", "2030-01-07T10:00:00Z"]]
+      }
+    }
+  },
+  "previewShells": {
+    "sim-local-shell": {
+      "input": { "path": "/", "customPreviewApplicable": true, "vendorCredentials": false, "livePatientData": false },
+      "expected": {
+        "heading": "Appointment scheduling preview",
+        "visitor": "Sample visitor",
+        "bookingAvailable": false,
+        "productionAccess": false,
+        "vendorQualifiedByPreview": false,
+        "keyboard": {
+          "tabOrderFromPageEntry": ["Skip to main content", "Overview", "About this preview", "Dark mode"],
+          "visibleFocus": true,
+          "skipActivation": { "key": "Enter", "focusedLandmark": "main" },
+          "themeActivation": { "key": "Space", "themeBefore": "light", "themeAfter": "dark", "pressedBefore": false, "pressedAfter": true, "focusAfter": "Dark mode" }
+        }
+      }
+    }
+  },
+  "healthChecks": {
+    "sim-health-ok": {
+      "request": { "method": "GET", "path": "/api/health", "headers": {}, "body": null },
+      "expectedResponse": { "status": 200, "contentType": "application/json", "body": { "status": "ok" } },
+      "vendorDependency": false,
+      "livePatientData": false
+    }
+  },
+  "releaseReviews": {
+    "sim-release-privacy": {
+      "input": { "path": "custom", "allOtherRequiredGatesSatisfiedInSimulation": true, "missingEvidence": ["approved_retention_and_deletion", "approved_separate_audit_retention", "executed_applicable_baas"], "previewPassed": true },
+      "expected": { "productionDecision": "hold", "blockingGate": "privacy_and_agreements", "previewClosesGate": false }
+    },
+    "sim-release-operations": {
+      "input": { "path": "built_in", "allOtherRequiredGatesSatisfiedInSimulation": true, "missingEvidence": ["exercised_monitoring", "on_call_coverage", "vendor_escalation"], "previewPassed": true },
+      "expected": { "productionDecision": "hold", "blockingGate": "service_readiness", "previewClosesGate": false }
+    },
+    "sim-release-custom-quality": {
+      "input": { "path": "custom", "allOtherRequiredGatesSatisfiedInSimulation": true, "missingEvidence": ["release_candidate_sbom", "passing_release_candidate_security_scans"], "previewPassed": true },
+      "expected": { "productionDecision": "hold", "blockingGate": "quality_and_rollout", "previewClosesGate": false }
+    },
+    "sim-release-vendor-quality": {
+      "input": { "path": "built_in", "allOtherRequiredGatesSatisfiedInSimulation": true, "missingEvidence": ["accepted_vendor_security_evidence", "passing_rollback_rehearsal"], "previewPassed": true },
+      "expected": { "productionDecision": "hold", "blockingGate": "quality_and_rollout", "previewClosesGate": false }
+    }
+  }
+}
