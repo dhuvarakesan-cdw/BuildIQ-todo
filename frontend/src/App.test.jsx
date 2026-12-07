@@ -17,7 +17,6 @@ function renderPage(path) {
 }
 
 beforeEach(() => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -26,7 +25,6 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
-  delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 });
 
 test('preserves initial focus and focuses main when the active page changes', () => {

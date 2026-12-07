@@ -6,7 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "jest",
+    "coverage": "jest --coverage",
+    "accessibility": "node -e \"console.error('Automated accessibility checks are not configured. In the preview, manually check keyboard navigation, skip-link focus, and contrast.'); process.exitCode = 1;\"",
+    "audit": "npm audit --audit-level=high",
+    "sbom": "npm sbom --sbom-format=cyclonedx"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -29,6 +35,7 @@
   },
   "jest": {
     "testEnvironment": "jsdom",
+    "setupFilesAfterEnv": ["<rootDir>/src/setupTests.js"],
     "transform": {
       "^.+\\.jsx?$": [
         "babel-jest",
