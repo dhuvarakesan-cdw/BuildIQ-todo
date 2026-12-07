@@ -10,6 +10,8 @@ body {
 
 .skip-link {
   position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
   z-index: 2;
   padding: 0.5rem 1rem;
   color: #fff;
@@ -28,7 +30,21 @@ body {
   padding: 1rem;
   border-bottom: 1px solid #cbd5e1;
   background: #fff;
+}
+
+.brand,
+.brand-subtitle {
+  margin: 0;
+}
+
+.brand {
+  font-size: 1.25rem;
   font-weight: 700;
+}
+
+.brand-subtitle {
+  color: #475569;
+  font-size: 0.875rem;
 }
 
 .layout {
@@ -36,27 +52,38 @@ body {
   grid-template-columns: 12rem minmax(0, 1fr);
 }
 
-nav {
+.screen-nav {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   padding: 1rem;
 }
 
-nav a {
+.screen-nav a {
   padding: 0.5rem;
   border-radius: 0.25rem;
   color: #1e3a8a;
 }
 
-nav a[aria-current='page'] {
+.screen-nav a[aria-current='page'] {
   background: #dbeafe;
   font-weight: 700;
 }
 
-main {
+.screen-content {
   padding: 1rem;
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 6rem;
+}
+
+.skip-link:focus-visible,
+.screen-nav a:focus-visible,
+.screen-content:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.screen-content:focus-visible {
+  outline-offset: -2px;
 }
 
 @media (max-width: 40rem) {
@@ -64,7 +91,7 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  nav {
+  .screen-nav {
     flex-flow: row wrap;
   }
 }
