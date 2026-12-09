@@ -1,11 +1,6 @@
-import { act, StrictMode, useEffect } from 'react';
+import { act, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
-import useTasks from './hooks/useTasks.js';
-
-jest.mock('./hooks/useTasks.js', () => ({ __esModule: true, default: jest.fn() }));
-
-const { default: useTaskState } = jest.requireActual('./hooks/useTasks.js');
 
 let root;
 let container;
