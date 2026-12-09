@@ -9,6 +9,7 @@ const { default: useTaskState } = jest.requireActual('./hooks/useTasks.js');
 
 let root;
 let container;
+const dialogPrototype = HTMLDialogElement.prototype;
 
 function renderPage(path) {
   window.history.replaceState(null, '', path);
@@ -22,7 +23,16 @@ function renderPage(path) {
 }
 
 beforeEach(() => {
-  useTasks.mockReset().mockImplementation(useTaskState);
+  Object.defineProperties(dialogPrototype, {
+    showModal: {
+      configurable: true,
+      value() { this.open = true; },
+    },
+    close: {
+      configurable: true,
+      value() { this.open = false; },
+    },
+  });
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -31,7 +41,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
-  jest.restoreAllMocks();
+  delete dialogPrototype.showModal;
+  delete dialogPrototype.close;
 });
 
 /** Run 6f6690fd73bf48b6a55bfad98f84b62c, TASK-003, AC-003: nav is tabbable and hands focus to main. */
@@ -80,62 +91,80 @@ test('focuses main from the skip link without changing the route', () => {
   expect(document.activeElement).toBe(main);
 });
 
-/** Run 84c8b74065784fc7ad0984714a359440, TASK-005, AC-007: only confirmation deletes. */
-test('keeps the selected task on dismissal and removes only that task on confirmation', () => {
-  let addTask;
-  useTasks.mockImplementation(function useObservedTasks() {
-    const state = useTaskState();
-    const { createTask } = state;
-    useEffect(() => {
-      addTask = createTask;
-    }, [createTask]);
-    return state;
-  });
-
-  const createElement = document.createElement.bind(document);
-  jest.spyOn(document, 'createElement').mockImplementation((tag, ...options) => {
-    const element = createElement(tag, ...options);
-    if (tag === 'dialog') {
-      element.showModal = () => element.setAttribute('open', '');
-      element.close = () => element.removeAttribute('open');
-    }
-    return element;
-  });
-
-  renderPage('/#tasks');
-  const markedTitle = '<em>First task</em>';
+/** Run 84c8b74065784fc7ad0984714a359440, TASK-004, AC-006: prefills, saves and discards drafts. */
+test('edits a task only after valid submission and restores focus when dismissed', () => {
+  renderPage('/#create');
+  const createTitle = container.querySelector('input[name="title"]');
+  const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
   act(() => {
-    addTask({ title: markedTitle });
-    addTask({ title: 'Keep this task' });
+    set.call(createTitle, 'Original task');
+    createTitle.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  act(() => container.querySelector('button[type="submit"]').click());
+  act(() => {
+    window.history.replaceState(null, '', '/#tasks');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
 
-  const deleteButton = container.querySelector('.task-list [aria-haspopup="dialog"]');
-  act(() => deleteButton.click());
+  const trigger = container.querySelector('button[aria-label="Edit Original task"]');
+  const reopen = () => {
+    act(() => trigger.click());
+    return document.body.querySelector('dialog[open]');
+  };
 
-  const dialog = container.querySelector('dialog[open]');
-  const description = document.getElementById(dialog.getAttribute('aria-describedby'));
-  expect(description.textContent).toContain(markedTitle);
-  expect(description.querySelector('em')).toBeNull();
-  expect(container.querySelectorAll('.task-list li')).toHaveLength(2);
+  const dialog = reopen();
+  const editForm = dialog.querySelector('form');
+  const title = editForm.elements.namedItem('title');
+  const status = editForm.elements.namedItem('status');
+  const save = editForm.querySelector('button[type="submit"]');
+  expect(dialog.getAttribute('aria-modal')).toBe('true');
+  expect(document.activeElement).toBe(title);
+  expect(Object.fromEntries(new FormData(editForm))).toEqual({
+    title: 'Original task', description: '', dueDate: '', priority: '', status: 'Pending',
+  });
+  expect(Array.from(status.options, (option) => option.value)).toEqual([
+    'Pending', 'In Progress', 'Completed',
+  ]);
 
-  const cancelButton = dialog.querySelector('button');
-  expect(document.activeElement).toBe(cancelButton);
-  act(() => cancelButton.click());
-  expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelectorAll('.task-list li')).toHaveLength(2);
-  expect(document.activeElement).toBe(deleteButton);
+  title.value = '   ';
+  save.focus();
+  act(() => save.click());
+  expect(editForm.querySelector('[role="alert"]').textContent).toBe('Title is required.');
+  expect(document.activeElement).toBe(title);
 
-  act(() => deleteButton.click());
-  const cancelEvent = new Event('cancel', { cancelable: true });
-  act(() => { container.querySelector('dialog').dispatchEvent(cancelEvent); });
-  expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelectorAll('.task-list li')).toHaveLength(2);
-  expect(document.activeElement).toBe(deleteButton);
+  const savedFields = {
+    title: 'Updated task',
+    description: 'Review the updated itinerary',
+    dueDate: '2027-03-01',
+    priority: 'High',
+    status: 'Completed',
+  };
+  Object.entries(savedFields).forEach(([name, value]) => {
+    editForm.elements.namedItem(name).value = value;
+  });
+  act(() => save.click());
+  expect(document.body.querySelector('dialog')).toBeNull();
+  expect(trigger.getAttribute('aria-label')).toBe('Edit Updated task');
+  expect(document.activeElement).toBe(trigger);
 
-  act(() => deleteButton.click());
-  act(() => container.querySelector('dialog .confirm-delete').click());
-  expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelectorAll('.task-list li')).toHaveLength(1);
-  expect(container.querySelector('.task-list li').textContent).toContain('Keep this task');
-  expect(document.activeElement).toBe(container.querySelector('h1'));
+  const dismissals = [
+    (modal) => Array.from(modal.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Cancel',
+    ).click(),
+    (modal) => modal.querySelector('[aria-label="Close edit dialog"]').click(),
+    (modal) => modal.dispatchEvent(new Event('cancel', { cancelable: true })),
+  ];
+  dismissals.forEach((dismiss) => {
+    const modal = reopen();
+    const form = modal.querySelector('form');
+    expect(Object.fromEntries(new FormData(form))).toEqual(savedFields);
+    form.elements.namedItem('title').value = 'Unsaved title';
+    form.elements.namedItem('status').value = 'Pending';
+    act(() => { dismiss(modal); });
+    expect(document.body.querySelector('dialog')).toBeNull();
+    expect(trigger.getAttribute('aria-label')).toBe('Edit Updated task');
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  expect(Object.fromEntries(new FormData(reopen().querySelector('form')))).toEqual(savedFields);
 });

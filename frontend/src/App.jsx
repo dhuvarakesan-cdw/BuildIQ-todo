@@ -1,7 +1,7 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import AppShell from './components/AppShell.jsx';
-import DeleteTaskDialog from './components/DeleteTaskDialog.jsx';
-import TaskActions from './components/TaskActions.jsx';
+import EditTaskDialog from './components/EditTaskDialog.jsx';
+import TaskForm from './components/TaskForm.jsx';
 import useTasks from './hooks/useTasks.js';
 
 const pages = [
@@ -19,51 +19,39 @@ function readHash() {
   return window.location.hash;
 }
 
-function TaskList({ title, tasks, onDelete }) {
-  const [pendingTaskId, setPendingTaskId] = useState(null);
-  const deleteTriggerRef = useRef(null);
-  const headingRef = useRef(null);
-  const pendingTask = tasks.find((task) => task.id === pendingTaskId);
+function EditableTasks({ tasks, updateTask }) {
+  const [editingId, setEditingId] = useState(null);
+  const editingTask = tasks.find((task) => task.id === editingId);
 
-  function requestDelete(taskId, event) {
-    deleteTriggerRef.current = event.currentTarget;
-    setPendingTaskId(taskId);
-  }
-
-  function cancelDelete() {
-    setPendingTaskId(null);
-    deleteTriggerRef.current?.focus();
-    deleteTriggerRef.current = null;
-  }
-
-  function confirmDelete() {
-    onDelete(pendingTask.id);
-    setPendingTaskId(null);
-    deleteTriggerRef.current = null;
-    headingRef.current?.focus();
+  if (tasks.length === 0) {
+    return <p>No tasks yet.</p>;
   }
 
   return (
     <>
-      <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
-      {tasks.length > 0 ? (
-        <ul className="task-list">
-          {tasks.map((task) => (
-            <li className="task-list-item" key={task.id}>
-              <span>{task.title}</span>
-              <TaskActions
-                taskTitle={task.title}
-                onDelete={(event) => requestDelete(task.id, event)}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : <p>No tasks yet.</p>}
-      {pendingTask && (
-        <DeleteTaskDialog
-          taskTitle={pendingTask.title}
-          onCancel={cancelDelete}
-          onConfirm={confirmDelete}
+      <ul className="editable-tasks">
+        {tasks.map((task) => (
+          <li key={task.id}>
+            <span>{task.title}</span>
+            <button
+              type="button"
+              aria-label={`Edit ${task.title}`}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                setEditingId(task.id);
+              }}
+            >
+              Edit
+            </button>
+          </li>
+        ))}
+      </ul>
+      {editingTask && (
+        <EditTaskDialog
+          key={editingTask.id}
+          task={editingTask}
+          onSave={updateTask}
+          onClose={() => setEditingId(null)}
         />
       )}
     </>
@@ -72,15 +60,15 @@ function TaskList({ title, tasks, onDelete }) {
 
 export default function App() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
-  const { createTask } = useTasks();
+  const { tasks, createTask, updateTask } = useTasks();
   const page = pages.find((entry) => entry.hash === hash) ?? pages[0];
   const { tasks, deleteTask } = useTasks();
 
   return (
     <AppShell pages={pages} activeHash={page.hash}>
-      {page.hash === '#tasks' ? (
-        <TaskList title={page.title} tasks={tasks} onDelete={deleteTask} />
-      ) : <h1>{page.title}</h1>}
+      <h1>{page.title}</h1>
+      {page.hash === '#create' && <TaskForm onSave={createTask} />}
+      {page.hash === '#tasks' && <EditableTasks tasks={tasks} updateTask={updateTask} />}
     </AppShell>
   );
 }

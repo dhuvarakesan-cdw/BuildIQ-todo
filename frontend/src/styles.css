@@ -154,6 +154,57 @@ body {
   background: #991b1b;
 }
 
+.editable-tasks {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+  padding: 0;
+  list-style: none;
+}
+
+.editable-tasks li,
+.edit-task-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.editable-tasks li {
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.edit-task-dialog {
+  box-sizing: border-box;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  color: inherit;
+}
+
+.edit-task-dialog::backdrop {
+  background: rgb(15 23 42 / 60%);
+}
+
+.edit-task-dialog .task-form {
+  border: 0;
+}
+
+.edit-task-dialog-header h2 {
+  margin: 0;
+}
+
+.editable-tasks button,
+.edit-task-dialog-header button {
+  cursor: pointer;
+}
+
 @media (max-width: 40rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
