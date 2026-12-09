@@ -11,8 +11,8 @@ export const TASK_PRIORITIES = Object.freeze(
 /**
  * @typedef {object} Task
  * @property {string} id - Task UUID.
- * @property {string} title - Task title.
- * @property {string} description - Task description.
+ * @property {string} title - Trimmed, non-empty task title.
+ * @property {string} description - Trimmed task description, or an empty string if unset.
  * @property {string|null} dueDate - Due date in YYYY-MM-DD format, or null if unset.
  * @property {(typeof TASK_PRIORITIES)[number]|null} priority - Priority, or null if unset.
  * @property {(typeof TASK_STATUSES)[number]} status - Current task status.
