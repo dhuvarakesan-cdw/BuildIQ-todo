@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import AppShell from './components/AppShell.jsx';
+import TaskForm from './components/TaskForm.jsx';
+import useTasks from './hooks/useTasks.js';
 
 const pages = [
   { hash: '#dashboard', title: 'Dashboard' },
@@ -18,11 +20,13 @@ function readHash() {
 
 export default function App() {
   const hash = useSyncExternalStore(subscribeToHash, readHash);
+  const { createTask } = useTasks();
   const page = pages.find((entry) => entry.hash === hash) ?? pages[0];
 
   return (
     <AppShell pages={pages} activeHash={page.hash}>
       <h1>{page.title}</h1>
+      {page.hash === '#create' && <TaskForm onSave={createTask} />}
     </AppShell>
   );
 }
