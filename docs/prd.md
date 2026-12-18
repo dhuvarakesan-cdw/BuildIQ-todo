@@ -1,557 +1,289 @@
 # Product Requirements Document (PRD)
 
-> Replace all `<PLACEHOLDER>` values. Keep requirement IDs stable after approval so downstream ARD and feature specifications retain traceability.
-
 ## Document Metadata
 
-- **Product/Application:** Personal Task Management Application
-- **Document ID:** PRD-PTMA
-- **Version:** 0.1
+- **Product/Application:** Clinic Online Scheduling
+- **Document ID:** PRD-CLINIC-SCHEDULING
+- **Version:** TBD
 - **Status:** Draft
 - **Owner:** TBD
 - **Contributors:** TBD
-- **Last Updated:** 2026-11-25
+- **Last Updated:** TBD
 
 ---
 
 ## 1. Executive Summary
 
-The Personal Task Management Application is a simple React-based, frontend-only application for individuals who need a lightweight way to create, view, edit, delete, and track daily tasks. The first release focuses on fast, reliable task CRUD workflows with local persistence using `localStorage`, without accounts, backend services, external databases, collaboration, notifications, or integrations.
+Give new and returning patients a way to book eligible visits outside office hours, reschedule eligible appointments they booked online, and opt in to text or email reminders. Staff continue to use the clinic’s existing scheduling system for one daily view of phone and online bookings.
 
-The application will help users avoid forgetting or losing track of daily tasks by providing a single-page task list, task status tracking, search and filtering, and a dashboard summary showing total tasks and counts by status. The UI will be responsive across mobile, tablet, and desktop screen widths and will prioritize accessible keyboard-usable controls and readable contrast.
+The immediate next steps are to verify that the scheduling system can reserve and change appointments safely and to start measuring after-hours requests that go unbooked. The clinic will set the budget and launch date after vendor review and set the success target after baseline collection.
 
 ## 2. Problem Statement
 
-General individual users managing personal daily tasks can forget, lose track of, or fail to update the status of their tasks when they rely on scattered notes, memory, or overly complex tools. They need a simple personal list that persists locally in the same browser and supports core actions without errors in a single-page app.
+The clinic loses bookings because patients can only book by phone during office hours. Patients who need to arrange care after hours must wait or leave a message instead of securing a time. The clinic does not yet have a usable baseline for how many eligible after-hours requests go unbooked.
 
 ## 3. Product Vision
 
-Provide a lightweight, responsive, browser-based personal task manager that enables users to quickly capture tasks, understand their daily workload, update progress, and find relevant tasks without requiring an account, backend, or external database.
+Patients can secure or change an eligible appointment without waiting for the clinic to open. A confirmation means the appointment is reserved in the same schedule staff use to run the clinic day.
 
 ## 4. Goals and Success Measures
 
 ### 4.1 Goals
 
-- Enable users to create, view, edit, delete, search, filter, and track daily tasks in a single-page React application.
-- Persist all tasks locally and restore them after browser refresh or reopening in the same browser.
-- Provide a dashboard summary with total tasks and counts by Pending, In Progress, and Completed status.
-- Deliver a responsive UI that works cleanly on mobile, tablet, and desktop screen widths.
-- Ensure task controls are keyboard usable and text has readable contrast.
+- Reduce eligible after-hours phone requests that do not result in a confirmed booking by the end of the next business day.
+- Let patients book and reschedule eligible visits without a portal account and choose whether to receive a reminder.
+- Give staff one daily schedule in their existing system, without maintaining a separate online calendar.
 
 ### 4.2 Success Measures
 
 | ID | Measure | Baseline | Target | Measurement Method |
 |---|---|---:|---:|---|
-| KPI-001 | Core task action completion | No application exists | Users can complete core task actions without errors in the single-page app | Acceptance testing of create, view, edit, delete, status update, search, filter, and dashboard flows |
-| KPI-002 | Local persistence reliability | No application exists | All saved tasks restore after browser refresh or reopening in the same browser | Browser refresh/reopen persistence testing using `localStorage` |
-| KPI-003 | Responsive usability | No application exists | Task management flows work cleanly on mobile, tablet, and desktop screen widths | Responsive UI testing across representative viewport widths |
+| KPI-001 | Eligible after-hours calls and voicemails that do not result in a confirmed booking by the end of the next business day | TBD; collect before launch (OQ-004) | TBD; set after baseline collection (OQ-004) | Record eligible after-hours phone requests, check for confirmed bookings in the scheduling system by the cutoff, and compare equivalent pre- and post-launch periods using the same counting rules. |
+| KPI-002 | Confirmed online bookings outside office hours | Not applicable; no online booking today | No launch target; report separately | Count online confirmations made outside clinic office hours using the confirmation timestamp. Do not add these to KPI-001 or treat a decline in phone requests alone as proof that all demand was met. |
 
 ## 5. Scope
 
 ### 5.1 In Scope
 
-- Task creation with title, description, due date, and priority.
-- Title-only required task creation; description, due date, and priority are optional.
-- Task viewing, editing, and deletion.
-- Delete confirmation before removing a task.
-- Task status updates using Pending, In Progress, and Completed.
-- Priority values of Low, Medium, and High.
-- Optional due dates with visual overdue indicators.
-- Dashboard summary showing total tasks and counts by Pending, In Progress, and Completed.
-- Search by task title and description.
-- Filters by status, priority, and due date.
-- Default task ordering with incomplete tasks first, then due date ascending, then completed tasks.
-- Local persistence of all tasks using `localStorage`.
-- Responsive React UI built with JavaScript, CSS, React Hooks, and no backend or external database.
+- Online booking for first visits by new patients and routine visits by returning patients, with immediate confirmation after reservation.
+- Account-free booking with contact verification and secure appointment-specific links for online rescheduling.
+- One opted-in text or email reminder 24 hours before the visit, subject to the timing rules below.
+- One daily schedule in the existing scheduling system for phone and online bookings.
+- Pre-launch baseline collection and post-launch measurement.
 
 ### 5.2 Out of Scope
 
-- User accounts or authentication.
-- Backend services, backend sync, or external database storage.
-- Collaboration, multi-user sharing, and task assignment.
-- Notifications and reminders.
-- External integrations.
-- Recurring tasks.
+- Online booking for visit types other than eligible first and routine visits.
+- Online rescheduling of appointments originally booked by phone.
+- Replacing the existing scheduling system or adding a separate staff scheduling dashboard.
+- Online cancellation is not included in the agreed launch scope; whether to add it remains open (OQ-006).
 
 ## 6. Personas and Users
 
-### PERSONA-001 — General Individual Task Manager
+### PERSONA-001 — New Patient
 
-- **Description:** An individual user managing personal daily tasks in a browser-based tool.
-- **Primary Need:** Maintain a simple, persistent daily task list with clear task status and priority.
-- **Key Pain Point:** Forgetting or losing track of daily tasks when they are not captured and tracked in one place.
+- **Description:** A patient booking a first visit with the clinic.
+- **Primary Need:** Find and confirm an eligible first-visit appointment without creating an account.
+- **Key Pain Point:** Cannot secure a slot by phone outside office hours.
+
+### PERSONA-002 — Returning Patient
+
+- **Description:** An existing patient booking a routine visit or changing an eligible appointment originally booked online.
+- **Primary Need:** Book or move an eligible appointment without waiting for the clinic to open.
+- **Key Pain Point:** Booking depends on office-hour phone availability.
+
+### PERSONA-003 — Clinic Scheduling Staff
+
+- **Description:** Staff who take phone bookings and work from the clinic’s daily schedule.
+- **Primary Need:** See phone bookings, online bookings, and updated appointment times in one place.
+- **Key Pain Point:** A separate online calendar would require staff to reconcile two schedules.
 
 ## 7. Assumptions and Dependencies
 
 ### Assumptions
 
-- ASM-001 — Users will access the application from a browser that supports React and `localStorage`.
-- ASM-002 — Task data is personal to a single browser profile and does not need to sync across devices or users.
-- ASM-003 — Inline or modal editing is acceptable for task updates.
-- ASM-004 — The first release does not require quantified adoption, retention, or time-saved targets.
+- ASM-001 — (assumption) The clinic can identify eligible booking intent from calls and voicemails and match those requests to booking outcomes consistently enough for KPI-001. Validate this during baseline collection.
 
 ### Dependencies
 
-- DEP-001 — React.js, JavaScript, CSS, and React Hooks are available for implementation.
-- DEP-002 — Browser `localStorage` is available for local task persistence.
-- DEP-003 — The application has no backend service, external database, account system, or third-party integration dependency.
+- DEP-001 — Vendor review must establish whether the existing scheduling system supports the agreed booking, rescheduling, and daily schedule workflows through built-in features or a supported integration. Capability is not yet verified (OQ-001).
+- DEP-002 — The clinic must provide the eligible visit configuration and its existing phone rescheduling cutoff before the online rules can be configured and tested (OQ-002).
+- DEP-003 — The clinic must approve the contact-verification, rescheduling-link, and reminder workflows for HIPAA, including applicable vendor agreements (OQ-003).
 
 ## 8. Functional Requirements
 
-### PRD-FR-001 — Create Task
+### PRD-FR-001 — Confirm Online Bookings
 
 - **Priority:** Must
 - **Feature:** FEAT-001
-- **Persona:** PERSONA-001
+- **Persona:** PERSONA-001, PERSONA-002
 
 **Requirement**
 
-The system shall allow users to create a task with a required title and optional description, due date, and priority.
+The system shall let new patients book eligible first visits and returning patients book eligible routine visits without an account, including outside office hours. It shall verify a contact method before completing the booking and confirm immediately once the clinic scheduling system reserves the slot.
 
 **Business Rationale**
 
-Task creation is the core workflow required to capture daily tasks before they are forgotten or lost.
+Patients can secure a visit without waiting for staff, and a confirmation corresponds to an appointment the clinic can honor.
 
 **Acceptance Criteria**
 
-1. Given an empty title, when the user attempts to create a task, then the system prevents creation and displays a validation message.
-2. Given a valid title and no optional fields, when the user creates a task, then the task appears in the task list.
-3. Given a valid title with description, due date, and priority, when the user creates a task, then all entered values are visible when viewing the task.
-4. Given a newly created task, when no status is selected during creation, then the task is saved with Pending status.
+1. Outside office hours, a new patient can complete an eligible first-visit booking and a returning patient can complete an eligible routine booking after successful verification. Each receives confirmation only after the appointment appears in the scheduling system.
+2. An ineligible visit type cannot be booked online. Failed contact verification produces no confirmed appointment.
+3. If a phone booking takes a slot after it is displayed online, or if the scheduling system is unavailable, the online flow does not display a confirmation for an unreserved slot. It explains that the booking was not confirmed and offers an appropriate retry or phone fallback.
+4. When two attempts compete for the same bookable slot, no more than one is confirmed against that slot.
 
 ---
 
-### PRD-FR-002 — View Task List
+### PRD-FR-002 — Reschedule Eligible Online Appointments
+
+- **Priority:** Must
+- **Feature:** FEAT-001
+- **Persona:** PERSONA-001, PERSONA-002
+
+**Requirement**
+
+The system shall let patients reschedule eligible appointments originally booked online through a secure appointment-specific link, without signing in, subject to the clinic’s existing phone rescheduling cutoff.
+
+**Acceptance Criteria**
+
+1. With a valid link and before the cutoff, a patient can select an eligible replacement slot. On success, the scheduling system shows the new time as the active appointment and the old time is no longer occupied by that appointment.
+2. If the replacement slot becomes unavailable or the change fails, no change is confirmed, the original appointment remains active, and the patient sees that the original time was retained.
+3. An appointment originally booked by phone, an appointment on the disallowed side of the cutoff, or a request with an invalid link cannot be moved through the online flow. The patient is directed to contact the clinic if they still need help.
+
+---
+
+### PRD-FR-003 — Send Opt-In Reminders
 
 - **Priority:** Must
 - **Feature:** FEAT-002
-- **Persona:** PERSONA-001
+- **Persona:** PERSONA-001, PERSONA-002
 
 **Requirement**
 
-The system shall display the user’s saved tasks in a task list with title, status, priority, due date, and available task actions.
-
-**Business Rationale**
-
-Users need a central list to see what they need to do and track daily work.
+The system shall offer patients the choice to opt in to text or email reminders and send one reminder through the chosen channel 24 hours before the visit. It shall skip the reminder for a visit booked inside that window.
 
 **Acceptance Criteria**
 
-1. Given one or more saved tasks, when the user opens the application, then each task is displayed in the task list.
-2. Given a task has no optional description, due date, or priority, when the list displays the task, then the task remains visible without broken or placeholder content.
-3. Given tasks with mixed completion states, when the list is displayed, then incomplete tasks appear before completed tasks.
-4. Given incomplete tasks with due dates, when the list is displayed, then those tasks are ordered by due date ascending ahead of completed tasks.
+1. For an appointment booked more than 24 hours in advance, the system sends one reminder at the 24-hour mark through the selected channel and does not send through the other channel.
+2. A patient who does not opt in receives no reminder. An appointment booked less than 24 hours before its start receives no reminder.
+3. When an appointment is moved before a pending reminder is sent, no reminder for the obsolete time is sent. Verify reminder timing for the new time against the clinic-approved rescheduling rules (OQ-005).
 
 ---
 
-### PRD-FR-003 — Edit Task
-
-- **Priority:** Must
-- **Feature:** FEAT-001
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall allow users to edit an existing task using inline or modal editing.
-
-**Business Rationale**
-
-Users need to correct or refine task details as daily priorities change.
-
-**Acceptance Criteria**
-
-1. Given an existing task, when the user opens edit mode, then the current task title, description, due date, priority, and status are available for editing.
-2. Given the user updates valid task details and saves, then the task list reflects the updated values.
-3. Given the user clears the task title and attempts to save, then the system prevents the update and displays a validation message.
-4. Given the user cancels editing, then the original task values remain unchanged.
-
----
-
-### PRD-FR-004 — Delete Task
-
-- **Priority:** Must
-- **Feature:** FEAT-001
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall allow users to delete an existing task only after confirming the delete action.
-
-**Business Rationale**
-
-Delete confirmation reduces accidental task loss in a local-only application.
-
-**Acceptance Criteria**
-
-1. Given an existing task, when the user selects delete, then the system displays a confirmation prompt before removal.
-2. Given the user confirms deletion, then the task is removed from the task list and local storage.
-3. Given the user cancels deletion, then the task remains unchanged in the task list.
-
----
-
-### PRD-FR-005 — Update Task Status
+### PRD-FR-004 — Show One Daily Staff Schedule
 
 - **Priority:** Must
 - **Feature:** FEAT-003
-- **Persona:** PERSONA-001
+- **Persona:** PERSONA-003
 
 **Requirement**
 
-The system shall allow users to update a task status to Pending, In Progress, or Completed.
-
-**Business Rationale**
-
-Status tracking helps users understand what remains to be done and what has already been completed.
+The system shall show phone and online bookings together in the existing scheduling system’s daily view and reflect confirmed reschedules in that same view.
 
 **Acceptance Criteria**
 
-1. Given an existing task, when the user changes its status to Pending, In Progress, or Completed, then the new status is saved and displayed.
-2. Given a task status is changed, when the dashboard is viewed, then the relevant status count is updated.
-3. Given a task is marked Completed, when the default list ordering is applied, then the completed task appears after incomplete tasks.
-
----
-
-### PRD-FR-006 — Assign Task Priority
-
-- **Priority:** Must
-- **Feature:** FEAT-001
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall allow users to assign Low, Medium, or High priority to a task.
-
-**Business Rationale**
-
-Priority helps users distinguish more important tasks from less important tasks.
-
-**Acceptance Criteria**
-
-1. Given a user creates or edits a task, when priority is selected, then only Low, Medium, and High values are available.
-2. Given a saved task has a selected priority, when the task is displayed, then the selected priority is visible.
-3. Given a saved task has no selected priority, when the task is displayed, then the missing priority does not prevent task viewing, editing, filtering, or deletion.
-
----
-
-### PRD-FR-007 — Track Due Dates and Overdue Tasks
-
-- **Priority:** Must
-- **Feature:** FEAT-004
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall allow optional task due dates and visually indicate tasks that are overdue.
-
-**Business Rationale**
-
-Due dates help users identify time-sensitive tasks, while overdue indicators highlight tasks needing attention.
-
-**Acceptance Criteria**
-
-1. Given a task is saved with a due date, when the task is displayed, then the due date is visible.
-2. Given a task is saved without a due date, when the task is displayed, then the task remains visible without a due date.
-3. Given an incomplete task has a due date before the current date, when the task is displayed, then the task has a visible overdue indicator.
-4. Given a completed task has a due date before the current date, when the task is displayed, then the task is not treated as an active overdue task.
-
----
-
-### PRD-FR-008 — Dashboard Summary
-
-- **Priority:** Must
-- **Feature:** FEAT-005
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall display a dashboard summary with total task count and counts for Pending, In Progress, and Completed tasks.
-
-**Business Rationale**
-
-A summary helps users quickly understand daily workload and progress.
-
-**Acceptance Criteria**
-
-1. Given tasks exist, when the dashboard is displayed, then it shows total task count.
-2. Given tasks exist across statuses, when the dashboard is displayed, then it shows counts for Pending, In Progress, and Completed.
-3. Given a task is created, deleted, or changes status, when the dashboard is displayed, then all affected counts reflect the current task list.
-4. Given no tasks exist, when the dashboard is displayed, then all counts show zero.
-
----
-
-### PRD-FR-009 — Search Tasks
-
-- **Priority:** Must
-- **Feature:** FEAT-006
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall allow users to search tasks by title and description.
-
-**Business Rationale**
-
-Search helps users quickly find relevant tasks as their task list grows.
-
-**Acceptance Criteria**
-
-1. Given tasks with matching text in the title, when the user enters a search term, then matching title tasks are displayed.
-2. Given tasks with matching text in the description, when the user enters a search term, then matching description tasks are displayed.
-3. Given no tasks match the search term, when the search is applied, then the system displays an empty-result state.
-4. Given the user clears the search term, then the task list returns to the unsearched state while preserving active filters.
-
----
-
-### PRD-FR-010 — Filter Tasks
-
-- **Priority:** Must
-- **Feature:** FEAT-006
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall allow users to filter tasks by status, priority, and due date.
-
-**Business Rationale**
-
-Filtering helps users focus on specific subsets of daily tasks, such as incomplete, high-priority, or due-date-related work.
-
-**Acceptance Criteria**
-
-1. Given tasks across multiple statuses, when the user filters by status, then only tasks matching the selected status are displayed.
-2. Given tasks across multiple priorities, when the user filters by priority, then only tasks matching the selected priority are displayed.
-3. Given tasks with and without due dates, when the user filters by due date, then the displayed results match the selected due-date filter.
-4. Given search and filters are both active, when results are displayed, then only tasks matching both the search term and selected filters are shown.
-5. Given filters are cleared, then the task list returns to the unfiltered state while preserving active search text.
-
----
-
-### PRD-FR-011 — Persist Tasks Locally
-
-- **Priority:** Must
-- **Feature:** FEAT-007
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall persist all tasks in browser `localStorage` and restore them after browser refresh or reopening in the same browser.
-
-**Business Rationale**
-
-Local persistence is required because the application is frontend-only and has no backend or external database.
-
-**Acceptance Criteria**
-
-1. Given tasks are created, edited, deleted, or updated, when the change is completed, then the persisted `localStorage` task data reflects the current task list.
-2. Given tasks are saved, when the browser page is refreshed, then the task list restores the saved tasks.
-3. Given tasks are saved, when the browser is closed and reopened in the same browser profile, then the task list restores the saved tasks.
-4. Given a task is deleted and the page is refreshed, then the deleted task does not reappear.
-
----
-
-### PRD-FR-012 — Responsive User Interface
-
-- **Priority:** Must
-- **Feature:** FEAT-008
-- **Persona:** PERSONA-001
-
-**Requirement**
-
-The system shall provide a responsive UI that works cleanly on mobile, tablet, and desktop screen widths.
-
-**Business Rationale**
-
-Users may manage daily tasks from different devices and screen sizes.
-
-**Acceptance Criteria**
-
-1. Given a mobile-width viewport, when the user views the app, then task creation, list, dashboard, search, filter, edit, and delete controls remain usable without horizontal scrolling caused by layout overflow.
-2. Given a tablet-width viewport, when the user views the app, then primary task management controls remain visible and usable.
-3. Given a desktop-width viewport, when the user views the app, then the dashboard and task list use available space cleanly without overlapping content.
+1. After a phone booking and an online booking are confirmed for the same day, a staff member can see both in the existing daily view without opening a second tool or re-entering the online booking.
+2. After an online appointment moves, it appears at the new time on the relevant day’s schedule and no longer appears as an active appointment at the old time.
 
 ## 9. Non-Functional Requirements
 
-### PRD-NFR-001 — Accessibility
-
-- **Category:** Accessibility
-- **Priority:** Must
-
-**Requirement**
-
-The system shall provide keyboard-usable controls and readable text/background contrast for task management workflows.
-
-**Acceptance Criteria**
-
-1. Using keyboard navigation only, a user can reach and activate task creation, edit, delete, status update, search, filter, and dashboard-visible controls.
-2. Focus state is visible when interactive controls receive keyboard focus.
-3. Text and controls remain readable across default UI states, including task list, dashboard, form, search, filter, and confirmation prompt states.
-
-### PRD-NFR-002 — Privacy and Local Data Storage
-
-- **Category:** Privacy
-- **Priority:** Must
-
-**Requirement**
-
-The system shall store task data only in the user’s browser `localStorage` and shall not transmit task data to a backend, external database, or third-party integration.
-
-**Acceptance Criteria**
-
-1. During task creation, viewing, editing, deletion, searching, filtering, and dashboard use, no task data is sent to a backend API or external database.
-2. Saved task data is present in browser `localStorage` after task creation.
-3. Clearing browser local storage removes the locally saved task data from the application.
-
-### PRD-NFR-003 — Frontend-Only Architecture
+### PRD-NFR-001 — HIPAA Review and Patient Data Protection
 
 - **Category:** Compliance
 - **Priority:** Must
 
 **Requirement**
 
-The system shall be implemented as a frontend-only React.js application using JavaScript, CSS, React Hooks, and `localStorage`.
+The system shall handle protected health information in booking, rescheduling, reminders, and measurement in accordance with applicable HIPAA requirements and clinic-approved safeguards.
 
 **Acceptance Criteria**
 
-1. The application runs without requiring a backend service.
-2. The application runs without requiring an external database.
-3. Application state management for task workflows uses React Hooks.
+1. Before launch, the clinic documents the data flows, records approval of the applicable administrative and technical safeguards, and verifies that required business associate agreements are in place for vendors handling protected health information.
+2. Test confirmations and reminders match the clinic-approved templates and contain no information outside the approved fields. The clinic verifies that opt-in and chosen-channel behavior match its approved communication policy.
+
+### PRD-NFR-002 — Restrict Access Through Rescheduling Links
+
+- **Category:** Security
+- **Priority:** Must
+
+**Requirement**
+
+The system shall restrict each rescheduling link to its assigned appointment and enforce the clinic-approved link validity and revocation rules (OQ-003).
+
+**Acceptance Criteria**
+
+1. A link for one appointment cannot reveal or change another appointment.
+2. Invalid, expired, and revoked links cannot reveal appointment details or change an appointment.
 
 ## 10. User Journeys
 
-### JOURNEY-001 — Create and Track a Daily Task
+### JOURNEY-001 — Book After Hours
 
-1. The user opens the task management application.
-2. The user enters a task title and optionally enters description, due date, and priority.
-3. The user saves the task.
-4. The task appears in the task list with Pending status.
-5. The dashboard total and Pending count update.
-6. The user later changes the task status to In Progress or Completed.
-7. The dashboard counts update to reflect the new status.
+1. A new or returning patient selects an eligible visit type and an available time online.
+2. The patient verifies a contact method without creating an account.
+3. The clinic scheduling system reserves the slot. The patient receives confirmation, and staff see the appointment in their existing schedule.
 
-**Related Requirements:** PRD-FR-001, PRD-FR-002, PRD-FR-005, PRD-FR-008, PRD-FR-011, PRD-NFR-001
+**Related Requirements:** PRD-FR-001, PRD-FR-004, PRD-NFR-001
 
-### JOURNEY-002 — Find and Focus on Relevant Tasks
+### JOURNEY-002 — Move an Online Booking
 
-1. The user opens the task list.
-2. The user enters a search term matching a task title or description.
-3. The user applies status, priority, or due date filters.
-4. The task list displays only tasks matching the active search and filters.
-5. The user clears search or filters to return to the broader list.
+1. The patient opens the secure link for an eligible appointment originally booked online.
+2. Before the clinic’s cutoff, the patient selects a replacement time.
+3. The change is confirmed after the scheduling system records the new time. If the change fails, the original appointment remains active.
 
-**Related Requirements:** PRD-FR-009, PRD-FR-010, PRD-FR-002, PRD-NFR-001
+**Related Requirements:** PRD-FR-002, PRD-FR-004, PRD-NFR-002
 
-### JOURNEY-003 — Edit or Delete a Task
+### JOURNEY-003 — Receive a Reminder
 
-1. The user selects an existing task.
-2. The user opens inline or modal editing and updates task details.
-3. The updated task appears in the task list and persists locally.
-4. The user selects delete on a task.
-5. The system asks for confirmation.
-6. If confirmed, the task is removed from the list and local storage.
+1. The patient opts in and chooses text or email.
+2. For an eligible appointment, the system sends one reminder through the selected channel 24 hours before the visit.
+3. A patient who does not opt in or books inside the reminder window receives no reminder.
 
-**Related Requirements:** PRD-FR-003, PRD-FR-004, PRD-FR-011, PRD-NFR-001
+**Related Requirements:** PRD-FR-003, PRD-NFR-001
 
 ## 11. Feature Breakdown
 
-### FEAT-001 — Task Creation and Maintenance
+### FEAT-001 — Online Booking and Rescheduling
 
-- **Summary:** Create, edit, delete, and manage task fields including title, description, due date, priority, and status.
+- **Summary:** Verify patient contact, reserve eligible visits, and support secure appointment changes.
 - **Priority:** Must
-- **Related Requirements:** PRD-FR-001, PRD-FR-003, PRD-FR-004, PRD-FR-006
-- **Expected Spec File:** `specs/FEAT-001-task-creation-and-maintenance.spec.md`
+- **Related Requirements:** PRD-FR-001, PRD-FR-002, PRD-NFR-001, PRD-NFR-002
+- **Expected Spec File:** `specs/FEAT-001-online-booking-and-rescheduling.spec.md`
 
-### FEAT-002 — Task List
+### FEAT-002 — Appointment Reminders
 
-- **Summary:** Display saved tasks with default ordering and task action controls.
+- **Summary:** Send one opted-in reminder by text or email at the agreed time.
 - **Priority:** Must
-- **Related Requirements:** PRD-FR-002, PRD-FR-007
-- **Expected Spec File:** `specs/FEAT-002-task-list.spec.md`
+- **Related Requirements:** PRD-FR-003, PRD-NFR-001
+- **Expected Spec File:** `specs/FEAT-002-appointment-reminders.spec.md`
 
-### FEAT-003 — Status Tracking
+### FEAT-003 — Unified Daily Schedule
 
-- **Summary:** Track task progress with Pending, In Progress, and Completed statuses.
+- **Summary:** Keep phone bookings, online bookings, and changes visible in the clinic’s existing daily schedule.
 - **Priority:** Must
-- **Related Requirements:** PRD-FR-005, PRD-FR-008
-- **Expected Spec File:** `specs/FEAT-003-status-tracking.spec.md`
-
-### FEAT-004 — Due Date and Overdue Indicators
-
-- **Summary:** Support optional due dates and visual overdue indicators for incomplete overdue tasks.
-- **Priority:** Must
-- **Related Requirements:** PRD-FR-007, PRD-FR-010
-- **Expected Spec File:** `specs/FEAT-004-due-date-and-overdue-indicators.spec.md`
-
-### FEAT-005 — Dashboard Summary
-
-- **Summary:** Show total tasks and status-based task counts.
-- **Priority:** Must
-- **Related Requirements:** PRD-FR-008
-- **Expected Spec File:** `specs/FEAT-005-dashboard-summary.spec.md`
-
-### FEAT-006 — Search and Filtering
-
-- **Summary:** Search tasks by title and description and filter by status, priority, and due date.
-- **Priority:** Must
-- **Related Requirements:** PRD-FR-009, PRD-FR-010
-- **Expected Spec File:** `specs/FEAT-006-search-and-filtering.spec.md`
-
-### FEAT-007 — Local Persistence
-
-- **Summary:** Persist all task data in browser `localStorage` and restore tasks after refresh or reopening.
-- **Priority:** Must
-- **Related Requirements:** PRD-FR-011, PRD-NFR-002, PRD-NFR-003
-- **Expected Spec File:** `specs/FEAT-007-local-persistence.spec.md`
-
-### FEAT-008 — Responsive Accessible UI
-
-- **Summary:** Provide a responsive interface with keyboard-usable controls and readable contrast.
-- **Priority:** Must
-- **Related Requirements:** PRD-FR-012, PRD-NFR-001
-- **Expected Spec File:** `specs/FEAT-008-responsive-accessible-ui.spec.md`
+- **Related Requirements:** PRD-FR-004, PRD-NFR-001
+- **Expected Spec File:** `specs/FEAT-003-unified-daily-schedule.spec.md`
 
 ## 12. Constraints
 
-- CON-001 — The application must be frontend-only.
-- CON-002 — The application must not use a backend or external database.
-- CON-003 — Task data must be persisted using browser `localStorage`.
-- CON-004 — The implementation stack is React.js, JavaScript, CSS, React Hooks, and `localStorage`.
-- CON-005 — The product is for a small-business context but the primary persona is a general individual user managing personal daily tasks.
+- CON-001 — HIPAA applies to the clinic’s scheduling and reminder workflows and to vendors handling protected health information where applicable.
+- CON-002 — The existing EHR or practice management system remains the authoritative staff schedule. A manual request queue does not meet the agreed immediate-confirmation requirement.
+- CON-003 — No fixed budget or launch date has been set. Set both after vendor review.
+- CON-004 — Online rescheduling follows the clinic’s existing cutoff for phone bookings.
 
 ## 13. Risks
 
 | ID | Risk | Impact | Likelihood | Mitigation |
 |---|---|---|---|---|
-| RISK-001 | Users may expect task data to sync across devices, but the app stores data only in one browser’s `localStorage`. | Medium | Medium | Clearly keep accounts, backend sync, and external storage out of scope and avoid UI language implying sync. |
-| RISK-002 | Users may lose task data if browser storage is cleared. | High | Medium | Keep local-only storage explicit in product behavior and avoid relying on backend recovery. |
-| RISK-003 | Search and filter behavior may become confusing when multiple controls are active. | Medium | Medium | Ensure active search and filters are visible and can be cleared. |
-| RISK-004 | Responsive layouts may make task actions hard to use on smaller screens. | Medium | Medium | Validate create, edit, delete, search, filter, and status update flows at mobile, tablet, and desktop widths. |
+| RISK-001 | The existing vendor cannot reserve slots or update appointments reliably enough for immediate confirmation. | High | Unverified | Demonstrate booking, rescheduling, and competing phone and online attempts before committing to the launch plan. Do not present a pending request as confirmed. |
+| RISK-002 | A reminder or forwarded link exposes patient information to an unintended recipient. | High | Unverified | Approve message content and link controls before launch; verify opt-in and test that links cannot access unrelated appointments. |
+| RISK-003 | Fewer unbooked phone requests reflect patients switching channels rather than less unmet demand. | Medium | Unverified | Keep counting rules consistent, report after-hours online confirmations separately, and describe the limits of KPI-001 when interpreting results. |
 
 ## 14. Open Questions
 
 | ID | Question | Owner | Status | Decision/Due Date |
 |---|---|---|---|---|
-| OQ-001 | What is the named product owner for this PRD? | TBD | Open | TBD |
-| OQ-002 | Who are the contributors or reviewers for this PRD? | TBD | Open | TBD |
-| OQ-003 | What is the target release date or release window? | TBD | Open | TBD |
-| OQ-004 | What exact due-date filter options should be supported, such as today, upcoming, overdue, or date range? | TBD | Open | TBD |
-| OQ-005 | Should users receive any explicit in-app notice that data is stored locally only and may be removed if browser storage is cleared? | TBD | Open | TBD |
+| OQ-001 | Can the vendor support reservation, safe rescheduling, and the unified daily view? Which approach, budget, and launch date will the clinic approve? | Clinic and scheduling vendor | Open | Vendor review, before launch planning is finalized |
+| OQ-002 | Which appointment templates and slots qualify for online booking, how are returning patients matched without duplicate records, and what is the exact phone cutoff, including its boundary? | Clinic scheduling lead | Open | Before configuration |
+| OQ-003 | What verification methods, link lifetime and revocation rules, approved message fields, data handling controls, and vendor agreements are required? | Clinic privacy lead | Open | Before production use |
+| OQ-004 | What baseline and comparison periods, request deduplication rules, observed baseline, and reduction target will the clinic use for KPI-001? | Clinic operations | Open | Agree counting rules before baseline collection; set the target after collection |
+| OQ-005 | What happens if a patient moves a visit after a reminder has already been sent, moves it inside the new 24-hour window, or books exactly at the reminder boundary? How should delivery failures be handled? | Clinic scheduling lead | Open | Before reminder acceptance testing |
+| OQ-006 | Should online cancellation or proxy booking be considered in a later release, and how should those patients be directed in the meantime? | Clinic operations | Open | Before publishing patient instructions |
+| OQ-007 | Will launch be piloted, phased, or clinic-wide, and what accessibility and operational checks must be met before expanding access? | Clinic operations | Open | Before rollout approval |
 
 ## 15. Release and Rollout Considerations
 
-- **Target Release:** TBD
-- **Rollout Approach:** Full release for the frontend-only first version.
-- **Migration Considerations:** No backend or database migration is required; task data is stored locally in browser `localStorage`.
-- **Training/Support Considerations:** The app should be simple enough for self-service use; support content, if any, should explain local-only persistence and core task actions.
+- **Target Release:** TBD after vendor review (OQ-001).
+- **Rollout Approach:** TBD (OQ-007). Start measuring after-hours requests before launch; verify that phone and online appointments appear together before opening online access to patients.
+- **Migration Considerations:** The existing scheduling system remains in use. Verify that existing phone appointments still appear in the daily view and cannot be moved through the online-only rescheduling flow. Any vendor-specific setup or data changes depend on the chosen approach (OQ-001).
+- **Training/Support Considerations:** Walk staff through the shared schedule, the phone fallback for ineligible or late changes, and how to respond when a patient sees no confirmation. Assign ownership for reviewing reminders and measuring booking outcomes before launch.
 
 ## 16. Definition of Product Success
 
 The product is successful when:
 
-- Users can complete core task actions without errors in the single-page app.
-- Users can create, view, edit, delete, search, filter, and update task status using locally persisted tasks.
-- Dashboard counts accurately reflect total tasks and task status counts.
-- Tasks persist after browser refresh or reopening in the same browser.
-- The UI works cleanly on mobile, tablet, and desktop screen widths.
+- KPI-001 meets the clinic’s reduction target set after baseline collection, with after-hours online confirmations reported separately.
 - All Must-priority requirements are accepted.
 - Required quality, security, and compliance outcomes are evidenced.
 

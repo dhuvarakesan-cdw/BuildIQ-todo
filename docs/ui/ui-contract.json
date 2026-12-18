@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "source_sha256": "9ef12feba345efdb54b7817b91edb41214f47589183da6722dbba5543965480b",
+  "fallback": true,
+  "personas": [],
+  "nav": [
+    {
+      "group": null,
+      "items": [
+        {
+          "label": "Book a visit",
+          "screen": "book-a-visit"
+        },
+        {
+          "label": "Reschedule",
+          "screen": "reschedule"
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "key": "book-a-visit",
+      "name": "Book a visit",
+      "tab": null,
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Book a clinic visit"
+        },
+        {
+          "level": 2,
+          "text": "Choose an appointment"
+        },
+        {
+          "level": 3,
+          "text": "Select a date"
+        },
+        {
+          "level": 3,
+          "text": "Available times"
+        },
+        {
+          "level": 2,
+          "text": "Your appointment"
+        },
+        {
+          "level": 2,
+          "text": "Need help by phone?"
+        }
+      ],
+      "fields": [],
+      "actions": [
+        {
+          "label": "Wed 21",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Thu 22",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Fri 23",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Mon 26",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Tue 27",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "9:00 AM",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "10:30 AM",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "1:15 PM",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "2:45 PM",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-secondary"
+          ]
+        },
+        {
+          "label": "Continue",
+          "element": "button",
+          "classes": [
+            "btn",
+            "btn-primary"
+          ]
+        },
+        {
+          "label": "Call (202) 555-0146",
+          "element": "a",
+          "classes": [
+            "btn",
+            "btn-ghost"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [
+        "First visit"
+      ],
+      "states": [],
+      "dialogs": []
+    },
+    {
+      "key": "reschedule",
+      "name": "Reschedule",
+      "tab": null,
+      "personas": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Reschedule a visit"
+        },
+        {
+          "level": 2,
+          "text": "Open your rescheduling link"
+        },
+        {
+          "level": 2,
+          "text": "Need help by phone?"
+        }
+      ],
+      "fields": [],
+      "actions": [
+        {
+          "label": "Call (202) 555-0146",
+          "element": "a",
+          "classes": [
+            "btn",
+            "btn-ghost"
+          ]
+        }
+      ],
+      "tables": [],
+      "statuses": [],
+      "states": [],
+      "dialogs": []
+    }
+  ],
+  "dialogs": [],
+  "formats": {
+    "examples": []
+  },
+  "fonts": {
+    "body": "Lora, system-ui, sans-serif",
+    "h1": "\"Cormorant Garamond\", system-ui, sans-serif",
+    "btn": "\"Cormorant Garamond\", system-ui, sans-serif"
+  },
+  "prototype_only": []
+}

@@ -1,0 +1,37 @@
+{
+  "source_sha256": "9ef12feba345efdb54b7817b91edb41214f47589183da6722dbba5543965480b",
+  "files": [
+    {
+      "path": "components.css",
+      "size": 14552
+    },
+    {
+      "path": "digest.md",
+      "size": 745
+    },
+    {
+      "path": "screens/book-a-visit.html",
+      "size": 6141
+    },
+    {
+      "path": "screens/book-a-visit.png",
+      "size": 120333
+    },
+    {
+      "path": "screens/reschedule.html",
+      "size": 2917
+    },
+    {
+      "path": "screens/reschedule.png",
+      "size": 97579
+    },
+    {
+      "path": "tokens.css",
+      "size": 5837
+    },
+    {
+      "path": "ui-contract.json",
+      "size": 3950
+    }
+  ]
+}
